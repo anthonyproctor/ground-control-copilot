@@ -1,4 +1,4 @@
-# Find when the ISS passes over Denver in the next 24 hours.
+# Find when a satellite passes over Denver.
 
 from zoneinfo import ZoneInfo
 
@@ -29,13 +29,16 @@ def next_passes(catnr, hours=24):
     # find every time the satellite rises, peaks, and sets over Denver
     times, events = sat.find_events(DENVER, start, end, altitude_degrees=MIN_ALTITUDE)
 
+    results = []                               # collect lines instead of printing them
     for t, event in zip(times, events):
         # where it is in the sky at that moment, seen from Denver
         altitude, azimuth, distance = (sat - DENVER).at(t).altaz()
         local = t.astimezone(DENVER_TIME).strftime("%a %b %d %I:%M %p")
-        print(f"{local}  {EVENT_NAMES[event]:8} "
-              f"height {altitude.degrees:3.0f}°  direction {azimuth.degrees:3.0f}°")
+        results.append(f"{local}  {EVENT_NAMES[event]:8} "
+                       f"height {altitude.degrees:3.0f}°  direction {azimuth.degrees:3.0f}°")
+    return results
 
 
 if __name__ == "__main__":
-    next_passes(25544)
+    for line in next_passes(25544):
+        print(line)

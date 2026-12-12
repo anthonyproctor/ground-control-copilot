@@ -1,5 +1,6 @@
 # Fetch current orbit data (TLEs) from CelesTrak, with a saved copy.
 
+import sys
 import time
 from pathlib import Path
 
@@ -8,8 +9,8 @@ import httpx
 # CelesTrak's orbit data service
 URL = "https://celestrak.org/NORAD/elements/gp.php"
 
-# folder where saved copies live, and how old a copy can get
-CACHE_DIR = Path("cache")
+# saved copies live in a "cache" folder next to this file, no matter where it's run from
+CACHE_DIR = Path(__file__).parent / "cache"
 MAX_AGE_HOURS = 2
 
 
@@ -29,10 +30,11 @@ def get_tle(catnr):
         # how many hours since the saved copy was written
         age_hours = (time.time() - cache_file.stat().st_mtime) / 3600
         if age_hours < MAX_AGE_HOURS:
-            print("(from cache)")
+            # status notes go to stderr so they never mix with real output
+            print("(from cache)", file=sys.stderr)
             return cache_file.read_text()
 
-    print("(fresh from CelesTrak)")
+    print("(fresh from CelesTrak)", file=sys.stderr)
     tle = fetch_tle(catnr)
     cache_file.write_text(tle)               # save a copy for next time
     return tle
